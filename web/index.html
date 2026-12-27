@@ -202,13 +202,13 @@
       </section>
       <aside class="ops">
         <h2>Switches</h2>
-        <label class="sw"><input type="checkbox" id="fRtsp"><div><div class="t">RTSP engine</div><div class="d">:8554 for Agent / Frigate</div></div></label>
+        <label class="sw"><input type="checkbox" id="fRtsp"><div><div class="t">RTSP engine</div><div class="d">For Agent / Frigate</div></div></label>
         <label class="sw"><input type="checkbox" id="fWd"><div><div class="t">Watchdog</div><div class="d">restarts dead streams</div></div></label>
         <label class="sw"><input type="checkbox" id="fHls"><div><div class="t">HLS / VLC</div><div class="d">expensive x264 transcode</div></div></label>
         <label class="sw"><input type="checkbox" id="fArch"><div><div class="t">Bridge archive</div><div class="d">else Agent / Frigate</div></div></label>
         <h2>Restart</h2>
         <div class="stack">
-          <button id="btnRstRtsp">Restart engine (:8554)</button>
+          <button id="btnRstRtsp">Restart engine</button>
           <button id="btnRstUi">Restart UI</button>
           <button id="btnRstAll">Restart all</button>
         </div>
@@ -306,6 +306,7 @@
                 <div class="id">${escapeHtml(c.deviceId)}</div>
                 <div class="url">${escapeHtml(c.rtspHd)}</div>
                 <button data-copy="${encodeURIComponent(c.rtspHd)}">Copy HD</button>
+                <button data-copy="${encodeURIComponent(c.rtspSd)}">Copy SD</button>
               </div>
               <div class="ptz">
                 <div></div>
@@ -321,9 +322,16 @@
             </div>
           </article>`).join("");
         $("camTable").querySelectorAll("[data-copy]").forEach(b => {
-          b.onclick = () => {
+          b.onclick = async () => {
             const t = b.textContent;
-            navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy));
+            const url = decodeURIComponent(b.dataset.copy);
+            try {
+              await navigator.clipboard.writeText(url);
+            } catch {
+              // Plain HTTP on a LAN address can disable the Clipboard API.
+              window.prompt("Copy this single RTSP URL", url);
+              return;
+            }
             b.textContent = "ok";
             setTimeout(() => b.textContent = t, 800);
           };

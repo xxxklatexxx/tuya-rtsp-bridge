@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+RTSP_PORT = int(os.environ.get("TUYA_RTSP_PORT", "8554"))
+
 APP_NAME = "TuyaRtspBridge"
 APP_UNIX = "tuya-rtsp-bridge"
 

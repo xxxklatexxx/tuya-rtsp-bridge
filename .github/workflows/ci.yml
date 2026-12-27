@@ -17,6 +17,8 @@ jobs:
         run: python -m py_compile src/*.py tests/test_i18n.py tests/test_paths.py
       - name: Discovery and region selection
         run: python -m pip install requests && python tests/test_discover.py
+      - name: RTSP port conflict
+        run: TUYA_RTSP_PORT=18554 python tests/test_rtsp_port.py
       - name: i18n keys
         run: python tests/test_i18n.py
       - name: path helpers

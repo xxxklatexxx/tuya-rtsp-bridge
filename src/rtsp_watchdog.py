@@ -9,7 +9,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from paths import engine_exe, ffmpeg_exe, user_data
+from paths import RTSP_PORT, engine_exe, ffmpeg_exe, user_data
 from procutil import creationflags, kill_engine, pid_alive
 
 LOCK = user_data() / "rtsp_watchdog.lock"
@@ -39,7 +39,7 @@ def port_up() -> bool:
     s = socket.socket()
     s.settimeout(0.5)
     try:
-        return s.connect_ex(("127.0.0.1", 8554)) == 0
+        return s.connect_ex(("127.0.0.1", RTSP_PORT)) == 0
     except OSError:
         return False
     finally:
@@ -78,7 +78,7 @@ def cam_bytes(ff: Path, cam: str) -> int:
                 [
                     str(ff), "-hide_banner", "-loglevel", "error",
                     "-rtsp_transport", "tcp", "-timeout", "8000000", "-t", "3",
-                    "-i", f"rtsp://127.0.0.1:8554/{cam}/{stream}",
+                    "-i", f"rtsp://127.0.0.1:{RTSP_PORT}/{cam}/{stream}",
                     "-an", "-c", "copy", "-y", str(dest),
                 ],
                 capture_output=True,
@@ -112,7 +112,7 @@ def restart_engine() -> None:
         log(f"api start fail {exc}")
     if EXE.exists():
         subprocess.Popen(
-            [str(EXE), "rtsp", "start", "--port", "8554"],
+            [str(EXE), "rtsp", "start", "--port", str(RTSP_PORT)],
             cwd=str(user_data()),
             creationflags=flags,
         )
@@ -120,7 +120,7 @@ def restart_engine() -> None:
 
 def tick() -> None:
     if not port_up():
-        log("8554 down → restart")
+        log(f"{RTSP_PORT} down → restart")
         restart_engine()
         return
     ff = ffmpeg()

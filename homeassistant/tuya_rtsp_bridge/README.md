@@ -11,7 +11,7 @@ Turn Tuya / Smart Life cameras into plain RTSP for Frigate, go2rtc, Agent DVR.
 5. Open `http://<ha-host>:8787` → **Create QR** → scan & confirm in Smart Life
 6. Frigate / go2rtc:
    ```
-   rtsp://<ha-host>:8554/<CameraName>/hd
+   rtsp://<ha-host>:18554/<CameraName>/hd
    ```
 
 ## Requirements
@@ -21,7 +21,7 @@ Turn Tuya / Smart Life cameras into plain RTSP for Frigate, go2rtc, Agent DVR.
 
 ## Empty camera list after sign-in
 
-**Restart is not enough.** On the add-on page: **Stop → Rebuild** (or Uninstall + Install). Version must be **1.2.7+**. Then Sign out → Create QR → confirm → **Refresh cameras**.
+**Restart is not enough.** On the add-on page: **Stop → Rebuild** (or Uninstall + Install). Version must be **1.2.8+**. Then Sign out → Create QR → confirm → **Refresh cameras**.
 
 Do not paste login JSON into GitHub.
 

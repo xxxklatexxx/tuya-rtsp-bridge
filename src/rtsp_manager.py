@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from paths import bin_dir, engine_exe, engine_src, install_root
+from paths import RTSP_PORT, bin_dir, engine_exe, engine_src, install_root
 from procutil import creationflags, kill_engine
 
 ROOT = install_root()
@@ -26,7 +26,7 @@ class RtspManager:
     def __init__(self, cwd: Path):
         self.cwd = cwd
         self.proc: Optional[subprocess.Popen] = None
-        self.port = 8554
+        self.port = RTSP_PORT
         self.log: list[str] = []
         self._lock = threading.Lock()
 
@@ -37,16 +37,9 @@ class RtspManager:
                 self.log = self.log[-400:]
 
     def running(self) -> bool:
-        if self.proc is not None and self.proc.poll() is None:
-            return True
-        s = socket.socket()
-        s.settimeout(0.4)
-        try:
-            return s.connect_ex(("127.0.0.1", self.port)) == 0
-        except Exception:
-            return False
-        finally:
-            s.close()
+        # A host-network add-on shares ports with Frigate and go2rtc.
+        # An arbitrary listener is not evidence that our child is alive.
+        return self.proc is not None and self.proc.poll() is None
 
     def status(self) -> dict:
         return {
@@ -87,9 +80,17 @@ class RtspManager:
         self._log("Binary ready.")
         return EXE
 
-    def start(self, port: int = 8554) -> None:
+    def start(self, port: int = RTSP_PORT) -> None:
         if self.running():
             return
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("0.0.0.0", port))
+            except OSError as exc:
+                message = f"Cannot bind RTSP port {port}: {exc}"
+                self._log(message)
+                raise RuntimeError(message) from exc
         exe = self.ensure_binary()
         self.port = port
         self._log(f"Starte RTSP auf Port {port} …")
@@ -103,14 +104,14 @@ class RtspManager:
             bufsize=1,
             creationflags=flags,
         )
-        threading.Thread(target=self._pump, daemon=True).start()
+        threading.Thread(target=self._pump, args=(self.proc,), daemon=True).start()
 
-    def _pump(self) -> None:
-        if not self.proc or not self.proc.stdout:
+    def _pump(self, proc: subprocess.Popen) -> None:
+        if not proc.stdout:
             return
-        for line in self.proc.stdout:
+        for line in proc.stdout:
             self._log(line)
-        code = self.proc.poll()
+        code = proc.wait()
         self._log(f"RTSP-Prozess beendet ({code}).")
 
     def stop(self) -> None:

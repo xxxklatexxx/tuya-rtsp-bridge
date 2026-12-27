@@ -6,7 +6,7 @@ import os
 import subprocess
 import time
 import urllib.request
-from paths import ffmpeg_exe, user_data
+from paths import RTSP_PORT, ffmpeg_exe, user_data
 
 ARCH = user_data() / "archive"
 LOG = ARCH / "recorder.log"
@@ -51,7 +51,7 @@ def main() -> None:
             procs[cam] = subprocess.Popen(
                 [
                     str(ff), "-hide_banner", "-loglevel", "error",
-                    "-rtsp_transport", "tcp", "-i", f"rtsp://127.0.0.1:8554/{cam}/hd",
+                    "-rtsp_transport", "tcp", "-i", f"rtsp://127.0.0.1:{RTSP_PORT}/{cam}/hd",
                     "-map", "0:v:0", "-c", "copy", "-an",
                     "-f", "segment", "-segment_time", str(SEG_SEC),
                     "-reset_timestamps", "1", "-strftime", "1", out,

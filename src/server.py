@@ -415,7 +415,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json(200, public_state())
                 return
             if path == "/api/rtsp/start":
-                rtsp.start(int(body.get("port") or 8554))
+                rtsp.start(int(body.get("port") or rtsp.port))
                 self._json(200, public_state())
                 return
             if path == "/api/rtsp/stop":

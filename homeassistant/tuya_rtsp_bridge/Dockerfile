@@ -6,7 +6,7 @@ ARG BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:bookworm
 ARG REPO_URL=https://github.com/xxxklatexxx/tuya-rtsp-bridge.git
 ARG REPO_REF=main
 # Bump APP_VERSION on every release so Docker does not reuse a stale git clone.
-ARG APP_VERSION=1.2.7
+ARG APP_VERSION=1.2.8
 
 FROM golang:1.23-bookworm AS engine
 ARG REPO_URL
@@ -53,6 +53,6 @@ ENV TUYA_BRIDGE_ROOT=/app \
     XDG_CONFIG_HOME=/config \
     PATH="/app/bin:${PATH}"
 
-EXPOSE 8787 8554
+EXPOSE 8787 18554
 WORKDIR /data/tuya-rtsp-bridge
 CMD ["/run.sh"]
