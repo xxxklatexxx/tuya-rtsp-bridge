@@ -5,7 +5,7 @@ set -euo pipefail
 export TUYA_BRIDGE_ROOT="${TUYA_BRIDGE_ROOT:-/app}"
 export PYTHONPATH="${TUYA_BRIDGE_ROOT}/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
-export TUYA_RTSP_PORT=18554
+export TUYA_RTSP_PORT=28554
 export XDG_DATA_HOME="${XDG_DATA_HOME:-/data}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-/config}"
 export PATH="/app/bin:${PATH}"
@@ -14,7 +14,7 @@ mkdir -p "${XDG_DATA_HOME}/tuya-rtsp-bridge" "${XDG_CONFIG_HOME}/tuya-rtsp-bridg
 cd "${XDG_DATA_HOME}/tuya-rtsp-bridge"
 
 if command -v bashio >/dev/null 2>&1; then
-  bashio::log.info "Tuya RTSP Bridge starting (API :8787, RTSP :18554)" || true
+  bashio::log.info "Tuya RTSP Bridge starting (API :8787, RTSP :28554)" || true
 fi
 
 exec python3 -u "${TUYA_BRIDGE_ROOT}/src/server.py"

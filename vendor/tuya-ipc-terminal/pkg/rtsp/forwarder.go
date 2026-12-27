@@ -77,81 +77,47 @@ func NewRTPForwarder() *RTPForwarder {
 	}
 }
 
-func (rf *RTPForwarder) AddUDPClient(sessionID string, videoRTPPort, audioRTPPort int) error {
+func (rf *RTPForwarder) AddUDPClient(sessionID string, peer net.Addr, videoRTPPort, audioRTPPort int) error {
+	// Only send media to the peer that negotiated this RTSP session.
+	addr, ok := peer.(*net.TCPAddr)
+	if !ok || addr == nil || len(addr.IP) == 0 {
+		return fmt.Errorf("RTSP peer address unavailable")
+	}
 	rf.mutex.Lock()
 	defer rf.mutex.Unlock()
 
-	// Check if client already exists
-	if client, exists := rf.clients[sessionID]; exists {
-		// Update existing client with new ports
-		client.videoRTPPort = videoRTPPort
-		client.audioRTPPort = audioRTPPort
-		client.lastActivity = time.Now()
-
-		// Create new connections if needed
-		if videoRTPPort > 0 && client.videoConn == nil {
-			videoAddr, _ := net.ResolveUDPAddr("udp", fmt.Sprintf("localhost:%d", videoRTPPort))
-			videoConn, _ := net.DialUDP("udp", nil, videoAddr)
-			client.videoAddr = videoAddr
-			client.videoConn = videoConn
-		}
-
-		if audioRTPPort > 0 && client.audioConn == nil {
-			audioAddr, _ := net.ResolveUDPAddr("udp", fmt.Sprintf("localhost:%d", audioRTPPort))
-			audioConn, _ := net.DialUDP("udp", nil, audioAddr)
-			client.audioAddr = audioAddr
-			client.audioConn = audioConn
-		}
-
-		return nil
+	client := rf.clients[sessionID]
+	if client == nil {
+		client = &RTPClient{sessionID: sessionID, transportMode: TransportUDP}
+	}
+	connect := func(port int) (*net.UDPAddr, *net.UDPConn, error) {
+		dst := &net.UDPAddr{IP: addr.IP, Zone: addr.Zone, Port: port}
+		conn, err := net.DialUDP("udp", nil, dst)
+		return dst, conn, err
 	}
 
-	client := &RTPClient{
-		sessionID:     sessionID,
-		transportMode: TransportUDP,
-		videoRTPPort:  videoRTPPort,
-		audioRTPPort:  audioRTPPort,
-		lastActivity:  time.Now(),
-	}
-
-	// Create video connection if port provided
-	if videoRTPPort > 0 {
-		videoAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("localhost:%d", videoRTPPort))
+	var err error
+	openedVideo := false
+	if videoRTPPort > 0 && client.videoConn == nil {
+		client.videoAddr, client.videoConn, err = connect(videoRTPPort)
 		if err != nil {
-			return fmt.Errorf("failed to resolve video UDP address: %v", err)
+			return fmt.Errorf("video UDP: %w", err)
 		}
-
-		videoConn, err := net.DialUDP("udp", nil, videoAddr)
-		if err != nil {
-			return fmt.Errorf("failed to create video UDP connection: %v", err)
-		}
-
-		client.videoAddr = videoAddr
-		client.videoConn = videoConn
+		openedVideo = true
 	}
-
-	// Create audio connection if port provided
-	if audioRTPPort > 0 {
-		audioAddr, err := net.ResolveUDPAddr("udp", fmt.Sprintf("localhost:%d", audioRTPPort))
+	if audioRTPPort > 0 && client.audioConn == nil {
+		client.audioAddr, client.audioConn, err = connect(audioRTPPort)
 		if err != nil {
-			if client.videoConn != nil {
+			if openedVideo {
 				client.videoConn.Close()
+				client.videoConn = nil
 			}
-			return fmt.Errorf("failed to resolve audio UDP address: %v", err)
+			return fmt.Errorf("audio UDP: %w", err)
 		}
-
-		audioConn, err := net.DialUDP("udp", nil, audioAddr)
-		if err != nil {
-			if client.videoConn != nil {
-				client.videoConn.Close()
-			}
-			return fmt.Errorf("failed to create audio UDP connection: %v", err)
-		}
-
-		client.audioAddr = audioAddr
-		client.audioConn = audioConn
 	}
-
+	client.videoRTPPort = videoRTPPort
+	client.audioRTPPort = audioRTPPort
+	client.lastActivity = time.Now()
 	rf.clients[sessionID] = client
 
 	core.Logger.Trace().Msgf("Added UDP RTP client %s (video port:%d, audio port:%d)",
@@ -259,6 +225,14 @@ func (rf *RTPForwarder) RemoveClient(sessionID string) {
 	}
 }
 
+// generateSDP advertises dynamic payload 96 for both H.264 and HEVC.
+// A camera's WebRTC payload number (e.g. 95) is local to that session.
+func marshalVideoRTP(packet *rtp.Packet) ([]byte, error) {
+	out := *packet
+	out.PayloadType = 96
+	return out.Marshal()
+}
+
 func (rf *RTPForwarder) ForwardVideoPacket(packet *rtp.Packet) {
 	rf.mutex.RLock()
 	defer rf.mutex.RUnlock()
@@ -268,7 +242,7 @@ func (rf *RTPForwarder) ForwardVideoPacket(packet *rtp.Packet) {
 	}
 
 	// Serialize packet
-	data, err := packet.Marshal()
+	data, err := marshalVideoRTP(packet)
 	if err != nil {
 		core.Logger.Error().Err(err).Msg("Error marshaling video RTP packet")
 		return

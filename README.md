@@ -1,4 +1,4 @@
-> **Home Assistant add-on 1.2.8** uses RTSP port **18554** to avoid conflicts with other camera services. After updating, copy fresh URLs from the bridge. Standalone builds still default to 8554.
+> **Home Assistant add-on 1.2.9** uses RTSP port **28554** to avoid conflicts with other camera services. After updating, copy fresh URLs from the bridge. Standalone builds still default to 8554.
 >
 > **Singapore fork** of [DanEng1982/tuya-rtsp-bridge](https://github.com/DanEng1982/tuya-rtsp-bridge). Build from this repository or add `https://github.com/xxxklatexxx/tuya-rtsp-bridge` to the Home Assistant add-on store. Upstream installers do not include this change.
 >
