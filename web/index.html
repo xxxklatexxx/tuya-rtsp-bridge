@@ -252,9 +252,10 @@
           o.textContent = r.label + " — " + r.host;
           sel.appendChild(o);
         });
+        sel.value = s.region;
         sel.dataset.ready = "1";
       }
-      if (document.activeElement !== sel) sel.value = s.region;
+
 
       const phaseMap = { idle:["Ready",""], waiting:["Waiting scan","wait"], logged_in:["Signed in","ok"], error:["Error","bad"] };
       const [pt, pk] = phaseMap[s.phase] || [s.phase, ""];

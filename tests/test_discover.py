@@ -60,6 +60,21 @@ def test_safe_poll_text() -> None:
     assert safe_poll_text("QR erzeugt, warte auf Scan …") == "QR erzeugt, warte auf Scan …"
 
 
+def test_singapore_region():
+    from tuya_client import TuyaClient
+    from tempfile import TemporaryDirectory
+    from unittest.mock import Mock
+    with TemporaryDirectory() as folder:
+        client = TuyaClient(Path(folder))
+        client.set_region("sg")
+        client.session = Mock()
+        client._post = Mock(return_value={"result": "sample"})
+        assert client.generate_qr() == "sample"
+        client.session.get.assert_called_once_with("https://protect-sg.ismartlife.me/login", timeout=20)
+        assert client._headers()["Origin"] == "https://protect-sg.ismartlife.me"
+        assert client.region_key == "singapore"
+
+
 if __name__ == "__main__":
     test_looks_like_camera()
     test_as_dict_list_wrap()
@@ -67,4 +82,5 @@ if __name__ == "__main__":
     test_room_devices()
     test_extra_homes()
     test_safe_poll_text()
+    test_singapore_region()
     print("discover helpers ok")

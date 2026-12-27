@@ -1,3 +1,7 @@
+> **Singapore fork** of [DanEng1982/tuya-rtsp-bridge](https://github.com/DanEng1982/tuya-rtsp-bridge). Build from this repository or add `https://github.com/xxxklatexxx/tuya-rtsp-bridge` to the Home Assistant add-on store. Upstream installers do not include this change.
+>
+> Sign out of any existing session, select **Singapore (SG)** under **Server**, then create a new QR code and approve it in Smart Life or Tuya Smart. This uses [Tuya’s Singapore portal](https://protect-sg.ismartlife.me). Starting a stream still requires Tuya cloud signaling.
+
 # Tuya RTSP Bridge
 
 <p align="center">
@@ -87,7 +91,7 @@ Signaling still uses Tuya cloud. When you watch from this PC, video typically st
 - Preview is optional; recording should happen in your NVR, not on the bridge
 - Cloud PTZ needs your app email/password once if you are off the camera LAN
 
-Supported login regions: Western Europe, Eastern Europe, USA West, USA East, China, India.
+Supported login regions: Western Europe, Eastern Europe, USA West, USA East, China, India, Singapore.
 
 ---
 
@@ -138,7 +142,7 @@ Ready-made snippets: [docs/nvr.md](docs/nvr.md).
 ## Install from source
 
 ```bat
-git clone https://github.com/DanEng1982/tuya-rtsp-bridge.git
+git clone https://github.com/xxxklatexxx/tuya-rtsp-bridge.git
 cd tuya-rtsp-bridge
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt

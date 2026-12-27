@@ -34,6 +34,7 @@ _AUTH_FILE = "cloud_auth.json"
 
 # protect host by region id used in tuya_client
 _PROTECT_HOST = {
+    "sg": "protect-sg.ismartlife.me",
     "eu": "protect-eu.ismartlife.me",
     "we": "protect-we.ismartlife.me",
     "us": "protect-us.ismartlife.me",

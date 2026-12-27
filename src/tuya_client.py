@@ -12,6 +12,11 @@ from typing import Any, Optional
 import requests
 
 REGIONS = {
+    "sg": {
+        "key": "singapore",
+        "host": "protect-sg.ismartlife.me",
+        "label": "Singapore (SG)",
+    },
     "eu": {
         "key": "eu-central",
         "host": "protect-eu.ismartlife.me",
